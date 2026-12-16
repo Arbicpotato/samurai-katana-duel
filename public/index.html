@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Samurai Showdown: Tekken Motion Katana Duel</title>
+  <link rel="stylesheet" href="css/pc.css">
+</head>
+<body>
+
+  <!-- 3D Three.js Canvas -->
+  <div id="canvas-container"></div>
+
+  <!-- Top Tournament HUD -->
+  <div id="top-hud">
+    <!-- Player 1 (Red / Crimson) -->
+    <div class="player-hud p1">
+      <div class="player-meta">
+        <div class="portrait-frame">👹</div>
+        <div>
+          <h2 id="p1-name" class="warrior-title">Crimson Ronin</h2>
+          <div id="p1-orbs" class="round-orbs"></div>
+        </div>
+      </div>
+      <div class="hp-track">
+        <div id="p1-hp-ghost" class="hp-ghost" style="width: 100%;"></div>
+        <div id="p1-hp-bar" class="hp-fill" style="width: 100%;"></div>
+      </div>
+      <div class="ki-track">
+        <div id="p1-ki-bar" class="ki-fill" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <!-- Center Timer & Arena Badge -->
+    <div id="center-banner">
+      <div id="timer-box">
+        <span id="timer">99</span>
+      </div>
+      <span id="round-indicator" class="round-indicator"></span>
+      <span id="arena-name-badge" class="current-arena-badge">🌸 SAKURA SHRINE</span>
+    </div>
+
+    <!-- Player 2 (Blue / Azure) -->
+    <div class="player-hud p2">
+      <div class="player-meta">
+        <div class="portrait-frame">🌙</div>
+        <div>
+          <h2 id="p2-name" class="warrior-title">Azure Bushi</h2>
+          <div id="p2-orbs" class="round-orbs"></div>
+        </div>
+      </div>
+      <div class="hp-track">
+        <div id="p2-hp-ghost" class="hp-ghost" style="width: 100%;"></div>
+        <div id="p2-hp-bar" class="hp-fill" style="width: 100%;"></div>
+      </div>
+      <div class="ki-track">
+        <div id="p2-ki-bar" class="ki-fill" style="width: 0%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Arena Quick Selector Bar -->
+  <div id="arena-selector-bar">
+    <button class="arena-pill active" data-arena="sakura">🌸 SAKURA SHRINE</button>
+    <button class="arena-pill" data-arena="volcano">🌋 VOLCANO CAVERN</button>
+    <button class="arena-pill" data-arena="cyber">⚡ CYBER ROOFTOP</button>
+    <button class="arena-pill" data-arena="bamboo">🎋 BAMBOO FOREST</button>
+  </div>
+
+  <!-- Floating Combat Damage Text Container -->
+  <div id="floating-combat-container"></div>
+
+  <!-- Cinematic Battle Announcement Banner -->
+  <div id="battle-announcement" class="hidden">
+    <span id="banner-main-text">ROUND 1</span>
+    <span id="banner-kanji" class="kanji-subtext">勝負</span>
+  </div>
+
+  <!-- Rematch Button -->
+  <button id="rematch-btn" class="hidden">NEXT ROUND</button>
+  <button id="match-exit-btn" class="hidden">EXIT TO LOBBY</button>
+
+  <!-- Pause button (visible only while a battle is running) -->
+  <button id="pause-btn" class="hidden" title="Pause (Esc / P)">⏸ PAUSE</button>
+
+  <!-- Last phone input received + reason when input is ignored -->
+  <div id="input-monitor" class="hidden"></div>
+  <div id="lock-toast" class="hidden"></div>
+
+  <!-- Pause menu -->
+  <div id="pause-menu" class="hidden">
+    <div class="pause-panel">
+      <h2 class="pause-title">PAUSED</h2>
+      <p class="pause-sub">The duel is frozen. Take a breath, warrior.</p>
+      <button id="resume-btn" class="action-btn btn-primary">▶ RESUME</button>
+      <button id="restart-btn" class="action-btn btn-secondary">↺ RESTART ROUND</button>
+      <button id="exit-btn" class="action-btn btn-danger">✖ EXIT BATTLE</button>
+      <div id="exit-confirm" class="hidden">
+        <p>Leave this battle and return to the lobby?</p>
+        <button id="exit-yes-btn" class="action-btn btn-danger">YES, EXIT</button>
+        <button id="exit-no-btn" class="action-btn btn-secondary">STAY</button>
+      </div>
+      <p class="pause-hint">Esc / P to resume</p>
+    </div>
+  </div>
+
+  <!-- Wi-Fi QR Code & Phone Pairing Overlay -->
+  <div id="pairing-overlay">
+    <div class="lobby-header">
+      <h1 class="lobby-title">SAMURAI SHOWDOWN</h1>
+      <p class="lobby-subtitle">Connect 2 Phones as Physical Motion Katanas over Local Wi-Fi</p>
+      <p id="build-tag" style="font-size:12px;color:#64748b;letter-spacing:2px;margin-top:4px;">BUILD 1.6 · START-GATE + PAUSE MENU</p>
+      <div class="server-tags">
+        <div class="tag-pill">ROOM: <span id="room-code-tag">KATANA-1</span></div>
+        <div class="tag-pill">WI-FI IP: <span id="wifi-ip-tag">Detecting...</span></div>
+      </div>
+    </div>
+
+    <div class="qr-container">
+      <!-- Player 1 QR Card -->
+      <div class="player-card p1">
+        <div class="card-player-label">PLAYER 1 (KATANA 1)</div>
+        <div id="p1-badge" class="status-badge waiting">
+          <span id="p1-status">SCAN QR TO JOIN</span>
+        </div>
+        <div class="qr-box">
+          <img id="p1-qr" alt="Player 1 QR" src="">
+        </div>
+        <div id="p1-direct-url" class="direct-link">Loading URL...</div>
+        <div class="connected-profile-summary">
+          <strong id="p1-card-name">Crimson Ronin</strong> (<span id="p1-card-clan">CRIMSON</span>)
+        </div>
+      </div>
+
+      <!-- Player 2 QR Card -->
+      <div class="player-card p2">
+        <div class="card-player-label">PLAYER 2 (KATANA 2)</div>
+        <div id="p2-badge" class="status-badge waiting">
+          <span id="p2-status">SCAN QR TO JOIN</span>
+        </div>
+        <div class="qr-box">
+          <img id="p2-qr" alt="Player 2 QR" src="">
+        </div>
+        <div id="p2-direct-url" class="direct-link">Loading URL...</div>
+        <div class="connected-profile-summary">
+          <strong id="p2-card-name">Azure Bushi</strong> (<span id="p2-card-clan">AZURE</span>)
+        </div>
+      </div>
+    </div>
+
+    <div id="lobby-hint" class="lobby-hint">Waiting for both players to connect… or play solo vs the AI bot.</div>
+
+    <!-- Match format: best of N rounds -->
+    <div class="rounds-select">
+      <div class="rounds-label">MATCH FORMAT</div>
+      <div class="rounds-options">
+        <button class="rounds-opt" data-n="1">BEST OF 1</button>
+        <button class="rounds-opt" data-n="3">BEST OF 3</button>
+        <button class="rounds-opt" data-n="5">BEST OF 5</button>
+        <button class="rounds-opt" data-n="7">BEST OF 7</button>
+        <button class="rounds-opt" data-n="9">BEST OF 9</button>
+      </div>
+      <div id="rounds-hint" class="rounds-hint"></div>
+    </div>
+
+    <div class="lobby-actions">
+      <button id="start-battle-btn" class="action-btn btn-primary" disabled>⚔️ START BATTLE</button>
+      <button id="start-practice-btn" class="action-btn btn-primary">🤖 PRACTICE VS AI BOT</button>
+      <button id="toggle-lobby-btn" class="action-btn btn-secondary">HIDE OVERLAY</button>
+    </div>
+
+    <div id="apk-box" style="margin-top: 18px; font-size: 13px; color: #cbd5e1; text-align: center; background: rgba(30, 41, 59, 0.6); padding: 8px 18px; border-radius: 20px; border: 1px solid #475569;">
+      📱 <strong>Phone app:</strong> <a id="apk-download-link" href="/SamuraiKatana.apk" style="color: #38bdf8; font-weight: bold; text-decoration: underline; margin-left: 6px;" download>Download SamuraiKatana.apk</a>
+    </div>
+  </div>
+
+  <!-- Lobby bootstrap: QR codes + APK link work even if the 3D engine fails to load -->
+  <script>
+    (async function () {
+      const $ = (id) => document.getElementById(id);
+      let base = location.protocol + '//' + location.host;
+      try {
+        const info = await (await fetch('/api/server-info')).json();
+        base = info.httpsUrl || info.httpUrl || base;
+        $('room-code-tag').textContent = info.roomCode;
+        $('wifi-ip-tag').textContent = info.primaryIp;
+      } catch (e) { $('wifi-ip-tag').textContent = location.hostname; }
+      [1, 2].forEach((n) => {
+        const url = base + '/controller.html?slot=' + n;
+        $('p' + n + '-direct-url').textContent = url;
+        $('p' + n + '-qr').src = '/api/qr?text=' + encodeURIComponent(url);
+      });
+      // If the APK was never built, don't offer a dead download link.
+      try {
+        const r = await fetch('/SamuraiKatana.apk', { method: 'HEAD' });
+        if (!r.ok) throw new Error('missing');
+      } catch (e) {
+        $('apk-box').innerHTML = '📱 <strong>Phone app:</strong> scan a QR code above, then in Chrome tap <strong>⋮ → Add to Home screen / Install app</strong>';
+      }
+    })();
+    window.addEventListener('error', (e) => {
+      if (e.message && /module|import|three/i.test(e.message)) {
+        const h = document.getElementById('lobby-hint');
+        if (h) h.textContent = '3D engine failed to load - run "npm install" and restart the server.';
+      }
+    });
+  </script>
+
+  <!-- Audio Synthesis Engine -->
+  <script src="js/audio.js"></script>
+  <script src="js/lobby-qr.js"></script>
+
+  <!-- Three.js 3D Game Engine -->
+  <script type="module" src="js/pc-game.js" onerror="window.showEngineError && window.showEngineError()"></script>
+
+  <script>
+    const overlay = document.getElementById('pairing-overlay');
+    const toggleBtn = document.getElementById('toggle-lobby-btn');
+    const inLobby = () => !window.samuraiGame || window.samuraiGame.state === 'LOBBY';
+
+    function refreshToggleLabel() {
+      toggleBtn.textContent = overlay.classList.contains('minimized') ? 'SHOW QR PAIRING' : 'HIDE OVERLAY';
+    }
+    toggleBtn.addEventListener('click', () => {
+      overlay.classList.toggle('minimized');
+      refreshToggleLabel();
+    });
+    window.refreshLobbyToggleLabel = refreshToggleLabel;
+
+    // 'H' only toggles the QR overlay while in the lobby (never mid-battle)
+    window.addEventListener('keydown', (e) => {
+      if ((e.key === 'h' || e.key === 'H') && inLobby()) {
+        overlay.classList.toggle('minimized');
+        refreshToggleLabel();
+      }
+    });
+  </script>
+</body>
+</html>

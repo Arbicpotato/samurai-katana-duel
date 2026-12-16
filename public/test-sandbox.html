@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Katana Duel: Multi-Device Test Sandbox</title>
+  <style>
+    body {
+      margin: 0;
+      background: #0b0f19;
+      color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    header {
+      padding: 10px 20px;
+      background: #111827;
+      border-bottom: 1px solid #1f2937;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h1 {
+      font-size: 18px;
+      margin: 0;
+      color: #f59e0b;
+    }
+    .main-layout {
+      display: flex;
+      flex: 1;
+      height: calc(100vh - 50px);
+    }
+    .pc-view {
+      flex: 2;
+      border-right: 2px solid #1f2937;
+      position: relative;
+    }
+    .controllers-sidebar {
+      flex: 1.2;
+      display: flex;
+      flex-direction: column;
+      background: #0f172a;
+    }
+    .phone-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      border-bottom: 2px solid #1f2937;
+    }
+    .phone-header {
+      padding: 6px 12px;
+      background: #1e293b;
+      font-size: 13px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+    }
+    iframe {
+      width: 100%;
+      flex: 1;
+      border: none;
+    }
+    .tag-p1 { color: #f87171; }
+    .tag-p2 { color: #60a5fa; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>⚔️ SAMURAI SHOWDOWN: MULTI-DEVICE SIMULATOR ⚔️</h1>
+    <span style="font-size: 13px; color: #94a3b8;">Testing PC Screen & Both Phone Controllers in one window</span>
+  </header>
+  <div class="main-layout">
+    <div class="pc-view">
+      <iframe src="/index.html"></iframe>
+    </div>
+    <div class="controllers-sidebar">
+      <div class="phone-pane">
+        <div class="phone-header">
+          <span class="tag-p1">📱 PHONE CONTROLLER 1 (PLAYER 1)</span>
+          <a href="/controller.html?slot=1" target="_blank" style="color:#38bdf8; text-decoration:none;">Open in Tab ↗</a>
+        </div>
+        <iframe src="/controller.html?slot=1"></iframe>
+      </div>
+      <div class="phone-pane">
+        <div class="phone-header">
+          <span class="tag-p2">📱 PHONE CONTROLLER 2 (PLAYER 2)</span>
+          <a href="/controller.html?slot=2" target="_blank" style="color:#38bdf8; text-decoration:none;">Open in Tab ↗</a>
+        </div>
+        <iframe src="/controller.html?slot=2"></iframe>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

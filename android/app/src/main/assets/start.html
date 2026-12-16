@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Katana Duel</title>
+<style>
+  :root{--ink:#090b10;--ink3:#181c27;--line:rgba(255,255,255,.09);--gold:#d9b45a;--verm:#e5392b;--verm2:#ff6a4d;--text:#f2efe9;--muted:#8d93a3}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  html,body{height:100%;background:var(--ink);color:var(--text);font-family:'Segoe UI',system-ui,Roboto,sans-serif;overflow:hidden}
+  body{
+    background:
+      radial-gradient(120% 55% at 50% -8%, rgba(229,57,43,.38) 0%, transparent 62%),
+      radial-gradient(80% 45% at 100% 100%, rgba(76,111,255,.18) 0%, transparent 60%),
+      var(--ink);
+    display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+    padding:max(28px,env(safe-area-inset-top)) 24px 28px;
+  }
+  .hero{text-align:center;margin-top:3vh}
+  .sun{width:150px;height:150px;margin:0 auto 6px;position:relative}
+  .sun svg{width:100%;height:100%;filter:drop-shadow(0 0 28px rgba(229,57,43,.55))}
+  h1{font-family:Georgia,'Times New Roman',serif;font-weight:900;font-size:36px;letter-spacing:7px;
+     background:linear-gradient(180deg,#fff 25%,var(--gold) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{margin-top:6px;color:var(--muted);letter-spacing:3px;font-size:12px;text-transform:uppercase}
+  .panel{width:100%;max-width:420px}
+  .btn{width:100%;border:0;border-radius:18px;padding:18px;font-size:17px;font-weight:800;letter-spacing:2px;color:#fff;
+       display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;transition:transform .1s}
+  .btn:active{transform:scale(.97)}
+  .primary{background:linear-gradient(135deg,var(--verm2),var(--verm) 50%,#9e1c11);
+           box-shadow:0 14px 36px rgba(229,57,43,.5),inset 0 1px 0 rgba(255,255,255,.35)}
+  .ghost{margin-top:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--text);font-size:15px;letter-spacing:1.5px;font-weight:700}
+  .ghost small{display:block;color:var(--muted);font-weight:500;letter-spacing:.5px;font-size:12px;margin-top:2px}
+  .ghost .t{display:flex;flex-direction:column;align-items:flex-start}
+  .manual{margin-top:14px;text-align:center}
+  .manual a{color:var(--muted);font-size:13px;letter-spacing:1px;text-decoration:underline;padding:8px;display:inline-block}
+  .sheet{display:none;margin-top:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:18px;padding:14px}
+  .sheet.open{display:block}
+  input{width:100%;background:var(--ink3);border:1.5px solid var(--line);border-radius:12px;padding:13px;color:var(--text);font-size:17px;outline:none;user-select:text;-webkit-user-select:text}
+  input:focus{border-color:var(--verm)}
+  .row{display:flex;gap:10px;margin-top:10px}
+  .row .btn{padding:13px;font-size:14px;border-radius:12px}
+  .p1{background:linear-gradient(135deg,var(--verm2),#a31d12)}
+  .p2{background:linear-gradient(135deg,#7d93ff,#2a3fb5)}
+  .hint{color:var(--muted);font-size:12px;text-align:center;line-height:1.5;margin-top:4px}
+  .steps{display:flex;justify-content:center;gap:18px;margin-bottom:16px;color:var(--muted);font-size:12px;letter-spacing:.5px}
+  .steps b{color:var(--gold)}
+  #msg{min-height:18px;text-align:center;color:#ffb4a8;font-size:13px;margin-top:10px}
+</style>
+</head>
+<body>
+  <div class="hero">
+    <div class="sun">
+      <svg viewBox="0 0 120 120">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a5e"/><stop offset="1" stop-color="#b3200f"/></linearGradient></defs>
+        <circle cx="60" cy="60" r="44" fill="url(#g)"/>
+        <circle cx="60" cy="60" r="52" fill="none" stroke="#d9b45a" stroke-opacity=".5" stroke-width="1.2"/>
+        <g transform="rotate(45 60 60)"><rect x="57.5" y="10" width="5" height="78" rx="2" fill="#f4f6fb"/><rect x="48" y="86" width="24" height="5" rx="2.5" fill="#d9b45a"/><rect x="57" y="91" width="6" height="19" rx="3" fill="#1a1d27"/></g>
+        <g transform="rotate(-45 60 60)"><rect x="57.5" y="10" width="5" height="78" rx="2" fill="#dfe4f2"/><rect x="48" y="86" width="24" height="5" rx="2.5" fill="#d9b45a"/><rect x="57" y="91" width="6" height="19" rx="3" fill="#1a1d27"/></g>
+      </svg>
+    </div>
+    <h1>KATANA DUEL</h1>
+    <div class="sub">Motion samurai combat</div>
+  </div>
+
+  <div class="panel">
+    <div class="steps"><span><b>1</b> Open the game on your PC</span><span><b>2</b> Scan a QR code</span></div>
+    <button class="btn primary" id="scan">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="7" width="4" height="4"/><rect x="7" y="13" width="4" height="4"/><path d="M14 14h3v3"/></svg>
+      SCAN QR TO JOIN
+    </button>
+    <button class="btn ghost" id="reconnect" style="display:none">
+      <span style="font-size:22px">↻</span>
+      <span class="t">RECONNECT<small id="last"></small></span>
+    </button>
+    <div class="manual"><a id="toggle">Enter PC address instead</a></div>
+    <div class="sheet" id="sheet">
+      <input id="ip" inputmode="decimal" placeholder="PC IP, e.g. 192.168.1.5" autocomplete="off">
+      <div class="row">
+        <button class="btn p1" id="b1">PLAYER 1</button>
+        <button class="btn p2" id="b2">PLAYER 2</button>
+      </div>
+    </div>
+    <div id="msg"></div>
+    <p class="hint">Phone and PC must be on the same Wi-Fi.</p>
+  </div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const A = window.AndroidApp;
+  window.onNativeMessage = (m) => { $('msg').textContent = m || ''; };
+  if (A) {
+    try {
+      const last = A.lastUrl();
+      if (last) {
+        $('reconnect').style.display = 'flex';
+        try { const u = new URL(last); $('last').textContent = u.hostname + ' · Player ' + (u.searchParams.get('slot') || '?'); } catch (e) {}
+      }
+      $('ip').value = A.lastIp() || '';
+    } catch (e) {}
+  }
+  $('scan').onclick = () => { $('msg').textContent = ''; A ? A.scanQr() : ($('msg').textContent = 'Open this in the Katana Duel app'); };
+  $('reconnect').onclick = () => A && A.reconnect();
+  $('toggle').onclick = () => $('sheet').classList.toggle('open');
+  const go = (slot) => {
+    const ip = $('ip').value.trim();
+    if (!ip) { $('msg').textContent = 'Type the IP shown on your PC screen'; return; }
+    A && A.connect(ip, slot);
+  };
+  $('b1').onclick = () => go(1);
+  $('b2').onclick = () => go(2);
+</script>
+</body>
+</html>

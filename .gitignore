@@ -1,0 +1,6 @@
+node_modules/
+*.pem
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/

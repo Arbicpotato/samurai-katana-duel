@@ -1,0 +1,31 @@
+{
+  "name": "samurai-katana-duel",
+  "version": "1.0.0",
+  "description": "Motion-controlled 2-Player Samurai Katana Duel Game with Wi-Fi Phone Controllers & Haptics",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "app": "cmd /c Launch-PC-Game.bat",
+    "build:apk": "cd android && gradlew.bat assembleDebug"
+  },
+  "keywords": [
+    "threejs",
+    "motion-control",
+    "gyroscope",
+    "accelerometer",
+    "haptics",
+    "websocket",
+    "samurai",
+    "katana",
+    "game"
+  ],
+  "author": "Antigravity",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4",
+    "selfsigned": "^2.4.1",
+    "three": "^0.174.0",
+    "ws": "^8.18.0"
+  }
+}

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Katana Motion Controller</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0d1117">
+  <link rel="stylesheet" href="css/mobile.css">
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  </script>
+</head>
+<body>
+
+  <!-- SCREEN 1: WARRIOR PROFILE FORGE -->
+  <div id="screen-profile" class="screen-container">
+    <div class="profile-header">
+      <div class="slot-row">
+        <div id="assigned-slot-badge" class="slot-tag">PLAYER 1</div>
+        <div class="mode-chip bot-only hidden">🤖 PRACTICE VS BOT</div>
+      </div>
+      <h1>FORGE YOUR WARRIOR</h1>
+      <p>Customize your samurai profile before entering the arena</p>
+    </div>
+
+    <!-- Warrior Name -->
+    <div class="forge-group">
+      <label class="section-label">WARRIOR NAME</label>
+      <input type="text" id="warrior-name-input" value="Crimson Ronin" maxlength="16">
+      <div class="preset-tags">
+        <span class="preset-name">Musashi</span>
+        <span class="preset-name">Kojiro</span>
+        <span class="preset-name">Tomoe</span>
+        <span class="preset-name">Hanzo</span>
+        <span class="preset-name">Kenshin</span>
+      </div>
+    </div>
+
+    <!-- Clan Selection -->
+    <div class="forge-group">
+      <label class="section-label">SELECT CLAN</label>
+      <div class="options-grid">
+        <button class="choice-btn clan-opt selected" data-clan="crimson">
+          <span class="clan-dot crimson"></span> Crimson Ronin
+        </button>
+        <button class="choice-btn clan-opt" data-clan="azure">
+          <span class="clan-dot azure"></span> Azure Bushi
+        </button>
+        <button class="choice-btn clan-opt" data-clan="shadow">
+          <span class="clan-dot shadow"></span> Shadow Shinobi
+        </button>
+        <button class="choice-btn clan-opt" data-clan="jade">
+          <span class="clan-dot jade"></span> Jade Viper
+        </button>
+      </div>
+    </div>
+
+    <!-- Helmet / Mask Selection -->
+    <div class="forge-group">
+      <label class="section-label">ARMOR & MASK</label>
+      <div class="options-grid">
+        <button class="choice-btn armor-opt selected" data-armor="oni">
+          👹 Oni Horns Mask
+        </button>
+        <button class="choice-btn armor-opt" data-armor="kabuto">
+          🌙 Kabuto Crescent
+        </button>
+        <button class="choice-btn armor-opt" data-armor="kasa">
+          🌾 Ronin Straw Hat
+        </button>
+        <button class="choice-btn armor-opt" data-armor="shinobi">
+          🥷 Shinobi Hood
+        </button>
+      </div>
+    </div>
+
+    <!-- Blade Type Selection -->
+    <div class="forge-group">
+      <label class="section-label">KATANA BLADE</label>
+      <div class="options-grid">
+        <button class="choice-btn blade-opt selected" data-blade="blood">
+          🩸 Blood Muramasa
+        </button>
+        <button class="choice-btn blade-opt" data-blade="thunder">
+          ⚡ Thunder Raikiri
+        </button>
+        <button class="choice-btn blade-opt" data-blade="steel">
+          ⚔️ Damascus Steel
+        </button>
+        <button class="choice-btn blade-opt" data-blade="jade">
+          🍃 Ghost Jade Edge
+        </button>
+      </div>
+    </div>
+
+    <!-- Stance Selection -->
+    <div class="forge-group">
+      <label class="section-label">INITIAL STANCE</label>
+      <div class="options-grid">
+        <button class="choice-btn stance-opt selected" data-stance="chudan">
+          ⚖️ Chudan (Balanced)
+        </button>
+        <button class="choice-btn stance-opt" data-stance="jodan">
+          🔥 Jodan (High Strike)
+        </button>
+        <button class="choice-btn stance-opt" data-stance="waki">
+          🌀 Waki (Low Guard)
+        </button>
+      </div>
+    </div>
+
+    <!-- Battle Arena Selection -->
+    <div class="forge-group">
+      <label class="section-label">BATTLE ARENA</label>
+      <div class="options-grid">
+        <button class="choice-btn arena-choice-opt selected" data-arena="sakura">
+          🌸 Sakura Shrine
+        </button>
+        <button class="choice-btn arena-choice-opt" data-arena="volcano">
+          🌋 Volcano Cavern
+        </button>
+        <button class="choice-btn arena-choice-opt" data-arena="cyber">
+          ⚡ Cyber Rooftop
+        </button>
+        <button class="choice-btn arena-choice-opt" data-arena="bamboo">
+          🎋 Bamboo Forest
+        </button>
+      </div>
+    </div>
+
+    <button id="confirm-warrior-btn" class="cta-button">⚔️ ENTER DOJO ARENA</button>
+  </div>
+
+
+  <!-- SCREEN 2: ACTIVE KATANA MOTION COMBAT WITH REARRANGEABLE CONTROLS -->
+  <div id="screen-combat" class="screen-container hidden">
+    <!-- Top Bar: Player slot, Wi-Fi Ping, HP and Ki -->
+    <div class="combat-top-bar">
+      <div class="top-meta">
+        <span class="badge-group">
+          <span id="combat-player-tag" class="combat-badge">PLAYER 1</span>
+          <span class="mode-chip bot-only hidden">🤖 VS BOT</span>
+        </span>
+        <div class="layout-tools">
+          <button id="toggle-layout-btn" class="tool-btn">🛠️ ARRANGE CONTROLS</button>
+          <button id="reset-layout-btn" class="tool-btn icon-btn" title="Reset Layout">↺</button>
+          <button id="phone-pause-btn" class="tool-btn icon-btn" title="Pause">⏸</button>
+          <button id="home-btn" class="tool-btn icon-btn hidden" title="Back to connect screen">⌂</button>
+        </div>
+        <span class="ping-tag">PING: <span id="ping-display">--</span></span>
+      </div>
+      <div class="bars-row">
+        <div class="phone-hp-track">
+          <div id="phone-hp-bar" class="phone-hp-fill" style="width: 100%;"></div>
+        </div>
+        <div class="phone-ki-track">
+          <div id="phone-ki-fill" class="phone-ki-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Layout Instruction Toast -->
+    <div id="edit-mode-banner" class="edit-banner hidden">
+      👆 <strong>Arrange Mode:</strong> Drag any control anywhere on the screen, and drag the orange corner handle to resize it. Tap "Lock Layout" when done.
+    </div>
+
+    <!-- Center: Katana Motion Status & Tilt Visualizer -->
+    <div class="katana-status-center">
+      <div class="blade-compass-circle">
+        <!-- Stylized Katana SVG that tilts with gyroscope -->
+        <svg id="phone-blade-svg" viewBox="0 0 100 100">
+          <path d="M50 8 L54 70 L50 78 L46 70 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5" />
+          <ellipse cx="50" cy="74" rx="14" ry="4" fill="#d4af37" stroke="#b45309" stroke-width="1" />
+          <rect x="47" y="76" width="6" height="20" rx="2" fill="#1e293b" />
+          <circle cx="50" cy="12" r="3" fill="#38bdf8" />
+        </svg>
+      </div>
+
+      <!-- Swing Intensity Bar -->
+      <div class="intensity-meter-box">
+        <div id="intensity-bar"></div>
+      </div>
+
+      <!-- Live Move / Gesture Recognition Badge -->
+      <div id="current-move-badge">KATANA MOTION READY</div>
+
+      <button id="calibrate-btn">CALIBRATE KATANA</button>
+    </div>
+
+    <!-- Auxiliary Touch Slash Strip -->
+    <div id="touch-slash-pad">
+      SWIPE HERE TO SLASH (OR SWING PHONE)
+    </div>
+
+    <!-- REARRANGEABLE CONTROLS CANVAS -->
+    <div id="rearrange-container" class="rearrange-zone">
+      
+      <!-- WIDGET 1: JOYSTICK (Forward, Backward, Jump, Crouch) -->
+      <div id="widget-joystick" class="draggable-widget">
+        <div class="drag-handle-tag">✥ DRAG JOYSTICK</div>
+        <div id="joystick-base" class="joystick-outer">
+          <!-- Directional indicators -->
+          <span class="joy-dir dir-up">▲ JUMP</span>
+          <span class="joy-dir dir-down">▼ CROUCH</span>
+          <span class="joy-dir dir-left">◄ BACK</span>
+          <span class="joy-dir dir-right">FWD ►</span>
+          <div id="joystick-thumb" class="joystick-inner"></div>
+        </div>
+      </div>
+
+      <!-- WIDGET 2: KICK BUTTON -->
+      <div id="widget-kick" class="draggable-widget">
+        <div class="drag-handle-tag">✥ DRAG KICK</div>
+        <button id="btn-kick" class="tactile-round-btn kick-btn">
+          <span class="btn-icon">🥋</span>
+          <span class="btn-label">KICK</span>
+        </button>
+      </div>
+
+      <!-- WIDGET 3: GUARD / PARRY BUTTON -->
+      <div id="widget-guard" class="draggable-widget">
+        <div class="drag-handle-tag">✥ DRAG GUARD</div>
+        <button id="btn-guard" class="tactile-round-btn guard-btn">
+          <span class="btn-icon">🛡️</span>
+          <span class="btn-label">GUARD</span>
+        </button>
+      </div>
+
+      <!-- WIDGET 4: SPECIAL KI BURST (glows when Ki is 100%) - movable & resizable like the others -->
+      <div id="widget-special" class="draggable-widget">
+        <div class="drag-handle-tag">✥ DRAG SPECIAL</div>
+        <button id="btn-special" class="btn-special">
+          ⚡ SPECIAL DRAGON SLASH ⚡
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Practice mode: Player 2 phone is locked out -->
+  <div id="bot-lock" class="hidden">
+    <div class="lock-card">
+      <div class="lock-icon">🤖</div>
+      <h2>PRACTICE MODE</h2>
+      <p>The PC is running a solo practice match against the AI bot. Only <strong>Player 1</strong> can play.</p>
+      <p class="lock-sub">This screen unlocks automatically when 2-player mode starts.</p>
+    </div>
+  </div>
+
+  <!-- Combat Feedback Toast (Haptic notification) -->
+  <div id="combat-status-toast">PERFECT PARRY!</div>
+
+  <script src="js/mobile-controller.js"></script>
+</body>
+</html>
